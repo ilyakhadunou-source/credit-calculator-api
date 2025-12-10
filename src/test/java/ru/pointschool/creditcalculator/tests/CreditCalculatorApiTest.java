@@ -1,5 +1,6 @@
 package ru.pointschool.creditcalculator.tests;
 
+import ru.pointschool.creditcalculator.asserts.RestAsserts;
 import ru.pointschool.creditcalculator.clients.CreditCalculatorClient;
 import ru.pointschool.creditcalculator.config.TestBase;
 import ru.pointschool.creditcalculator.models.CalculationResult;
@@ -15,7 +16,9 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.stream.Stream;
 
+import static java.net.HttpURLConnection.HTTP_OK;
 import static org.assertj.core.api.Assertions.assertThat;
+import static ru.pointschool.creditcalculator.helpers.TestDataProvider.TOTAL_CREDIT;
 
 /**
  * Комплексные тесты API кредитного калькулятора
@@ -72,7 +75,7 @@ class CreditCalculatorApiTest extends TestBase {
     @Severity(SeverityLevel.CRITICAL)
     @Description("Проверка корректной работы API с максимально допустимой суммой кредита")
     void shouldCalculateWithMaximumLoanAmount() {
-        helper.calculateCredit(500_000, 0, 12);
+        helper.calculateCredit(TOTAL_CREDIT, 0, 12);
         Response response = helper.getResponse();
 
         assertThat(response.statusCode()).isEqualTo(200);
@@ -150,6 +153,11 @@ class CreditCalculatorApiTest extends TestBase {
         Response response = helper.getResponse();
 
         assertThat(response.statusCode()).isEqualTo(200);
+        RestAsserts.assertThat(response)
+                .isCorrectCode(HTTP_OK)
+                .isCorrectHeader(12);
+
+
         if (response.statusCode() == 200) {
             CalculationResult result = response.as(CalculationResult.class);
             assertThat(result.getMonthlyPayment()).isNotNull().isNotEmpty();
@@ -542,6 +550,8 @@ class CreditCalculatorApiTest extends TestBase {
         assertThat(Math.abs(minPayment60))
                 .as("Абсолютное значение платежа на 60 месяцев должно быть меньше платежа на 12 месяцев")
                 .isLessThan(Math.abs(minPayment12));
+        calculateExpectedCredit
+
     }
 
     /**

@@ -1,5 +1,8 @@
 package ru.pointschool.creditcalculator.clients;
 
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.experimental.FieldDefaults;
 import ru.pointschool.creditcalculator.models.CalculationResult;
 import io.restassured.response.Response;
 import org.hamcrest.Matchers;
@@ -9,8 +12,10 @@ import static io.restassured.RestAssured.given;
 /**
  * API клиент для работы с эндпойнтом кредитного калькулятора
  */
+@Getter
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class CreditCalculatorClient {
-
+    Response response;
     /**
      * Выполняет расчет кредита и возвращает Response
      *
@@ -19,8 +24,9 @@ public class CreditCalculatorClient {
      * @param creditTerm срок кредита (12 - 60 месяцев)
      * @return Response объект с результатом запроса
      */
-    public static Response calculateCredit(int desiredLoan, int initialPayment, int creditTerm) {
-        return calculateRaw(desiredLoan, initialPayment, creditTerm);
+    public  Response calculateCredit(int desiredLoan, int initialPayment, int creditTerm) {
+        this.response = calculateRaw(desiredLoan, initialPayment, creditTerm);
+        return this.response;
     }
 
     /**
@@ -31,8 +37,8 @@ public class CreditCalculatorClient {
      * @param creditTerm срок кредита
      * @return Response объект с результатом запроса
      */
-    public static Response calculateRaw(int desiredLoan, int initialPayment, int creditTerm) {
-        return given()
+    public  Response calculateRaw(int desiredLoan, int initialPayment, int creditTerm) {
+        this.response =  given()
                 .param("desiredLoan", desiredLoan)
                 .param("initialPayment", initialPayment)
                 .param("creditTerm", creditTerm)
@@ -42,6 +48,7 @@ public class CreditCalculatorClient {
                 .then()
                 .log().ifStatusCodeMatches(Matchers.not(Matchers.equalTo(200)))
                 .extract().response();
+        return this.response;
     }
 
     /**
@@ -52,7 +59,7 @@ public class CreditCalculatorClient {
      * @param creditTerm срок кредита
      * @return CalculationResult объект с результатами расчета
      */
-    public static CalculationResult calculate(int desiredLoan, int initialPayment, int creditTerm) {
+    public  CalculationResult calculate(int desiredLoan, int initialPayment, int creditTerm) {
         return given()
                 .param("desiredLoan", desiredLoan)
                 .param("initialPayment", initialPayment)
@@ -62,6 +69,7 @@ public class CreditCalculatorClient {
                 .then()
                 .statusCode(200)
                 .extract().as(CalculationResult.class);
+
     }
 
     /**
@@ -72,7 +80,7 @@ public class CreditCalculatorClient {
      * @return Response объект с результатом запроса
      * @throws IllegalArgumentException если количество параметров нечетное
      */
-    public static Response calculateWithParams(Object... keyValuePairs) {
+    public  Response calculateWithParams(Object... keyValuePairs) {
         if (keyValuePairs.length % 2 != 0) {
             throw new IllegalArgumentException(
                     "Количество параметров должно быть четным (пары ключ-значение). Получено: " + keyValuePairs.length

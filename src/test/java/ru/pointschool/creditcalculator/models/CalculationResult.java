@@ -2,25 +2,31 @@ package ru.pointschool.creditcalculator.models;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.Builder;
 import lombok.Data;
+
+import java.math.BigInteger;
 
 /**
  * Модель ответа API кредитного калькулятора
  */
 @Data
 @JsonIgnoreProperties(ignoreUnknown = true)
+@Builder
 public class CalculationResult {
     /**
      * Минимальное значение ежемесячного платежа (например: "4 434" или "-4 434")
      */
     @JsonProperty("min")
-    private String min;
+    Integer min;
 
     /**
      * Максимальное значение ежемесячного платежа (например: "8 874" или "-8 874")
      */
     @JsonProperty("max")
-    private String max;
+    Integer max;
+
+
 
     /**
      * Получает ежемесячный платеж в формате диапазона (например: "4 434 - 8 874 ₽")
