@@ -368,8 +368,10 @@ class CreditCalculatorApiTest extends TestBase {
     @Severity(SeverityLevel.NORMAL)
     @Description("Проверка корректности бизнес-логики: при увеличении срока кредита ежемесячный платеж должен уменьшаться")
     void shouldDecreasePaymentWithLongerTerm() {
-        double minPayment12 = helper.getMinPaymentValue(TEST_LOAN_AMOUNT_300K, TEST_INITIAL_PAYMENT_100K, MIN_CREDIT_TERM);
-        double minPayment60 = helper.getMinPaymentValue(TEST_LOAN_AMOUNT_300K, TEST_INITIAL_PAYMENT_100K, MAX_CREDIT_TERM);
+        double minPayment12 = helper.calculateCredit(TEST_LOAN_AMOUNT_300K, TEST_INITIAL_PAYMENT_100K, MIN_CREDIT_TERM)
+                .getMin();
+        double minPayment60 = helper.calculateCredit(TEST_LOAN_AMOUNT_300K, TEST_INITIAL_PAYMENT_100K, MAX_CREDIT_TERM)
+                .getMin();
 
         // Проверка правильности расчета: при увеличении срока платеж должен уменьшаться
         assertThat(Math.abs(minPayment60))
@@ -386,8 +388,10 @@ class CreditCalculatorApiTest extends TestBase {
     @Severity(SeverityLevel.NORMAL)
     @Description("Проверка корректности бизнес-логики: при увеличении первоначального взноса ежемесячный платеж должен уменьшаться")
     void shouldDecreasePaymentWithLargerDownPayment() {
-        double minPaymentNoDown = helper.getMinPaymentValue(TEST_LOAN_AMOUNT_300K, ZERO_INITIAL_PAYMENT, TEST_CREDIT_TERM_24);
-        double minPaymentWithDown = helper.getMinPaymentValue(TEST_LOAN_AMOUNT_300K, TEST_INITIAL_PAYMENT_150K, TEST_CREDIT_TERM_24);
+        double minPaymentNoDown = helper.calculateCredit(TEST_LOAN_AMOUNT_300K, ZERO_INITIAL_PAYMENT, TEST_CREDIT_TERM_24)
+                .getMin();
+        double minPaymentWithDown = helper.calculateCredit(TEST_LOAN_AMOUNT_300K, TEST_INITIAL_PAYMENT_150K, TEST_CREDIT_TERM_24)
+                .getMin();
 
         // Проверка правильности расчета: при увеличении взноса платеж должен уменьшаться
         assertThat(Math.abs(minPaymentWithDown))
