@@ -1,32 +1,27 @@
 package ru.pointschool.creditcalculator.clients;
 
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.experimental.FieldDefaults;
-import ru.pointschool.creditcalculator.models.CalculationResult;
 import io.restassured.response.Response;
 import org.hamcrest.Matchers;
 
 import static io.restassured.RestAssured.given;
+import static java.net.HttpURLConnection.HTTP_OK;
 
 /**
  * API клиент для работы с эндпойнтом кредитного калькулятора
+ * Предоставляет методы для выполнения HTTP-запросов к API расчета кредита
  */
-@Getter
-@FieldDefaults(level = AccessLevel.PRIVATE)
 public class CreditCalculatorClient {
-    Response response;
+
     /**
-     * Выполняет расчет кредита и возвращает Response
+     * Выполняет расчет кредита
      *
      * @param desiredLoan желаемая сумма кредита (100,000 - 500,000 ₽)
      * @param initialPayment первоначальный взнос (0 - 50% от суммы кредита)
      * @param creditTerm срок кредита (12 - 60 месяцев)
      * @return Response объект с результатом запроса
      */
-    public  Response calculateCredit(int desiredLoan, int initialPayment, int creditTerm) {
-        this.response = calculateRaw(desiredLoan, initialPayment, creditTerm);
-        return this.response;
+    public static Response calculateCredit(int desiredLoan, int initialPayment, int creditTerm) {
+        return calculateRaw(desiredLoan, initialPayment, creditTerm);
     }
 
     /**
@@ -37,8 +32,8 @@ public class CreditCalculatorClient {
      * @param creditTerm срок кредита
      * @return Response объект с результатом запроса
      */
-    public  Response calculateRaw(int desiredLoan, int initialPayment, int creditTerm) {
-        this.response =  given()
+    public static Response calculateRaw(int desiredLoan, int initialPayment, int creditTerm) {
+        return given()
                 .param("desiredLoan", desiredLoan)
                 .param("initialPayment", initialPayment)
                 .param("creditTerm", creditTerm)
@@ -46,31 +41,10 @@ public class CreditCalculatorClient {
                 .when()
                 .get("/calculator/short-result")
                 .then()
-                .log().ifStatusCodeMatches(Matchers.not(Matchers.equalTo(200)))
+                .log().ifStatusCodeMatches(Matchers.not(Matchers.equalTo(HTTP_OK)))
                 .extract().response();
-        return this.response;
     }
 
-    /**
-     * Выполняет расчет кредита и возвращает десериализованный объект
-     *
-     * @param desiredLoan желаемая сумма кредита
-     * @param initialPayment первоначальный взнос
-     * @param creditTerm срок кредита
-     * @return CalculationResult объект с результатами расчета
-     */
-    public  CalculationResult calculate(int desiredLoan, int initialPayment, int creditTerm) {
-        return given()
-                .param("desiredLoan", desiredLoan)
-                .param("initialPayment", initialPayment)
-                .param("creditTerm", creditTerm)
-                .when()
-                .get("/calculator/short-result")
-                .then()
-                .statusCode(200)
-                .extract().as(CalculationResult.class);
-
-    }
 
     /**
      * Выполняет расчет кредита с произвольными параметрами
@@ -80,7 +54,7 @@ public class CreditCalculatorClient {
      * @return Response объект с результатом запроса
      * @throws IllegalArgumentException если количество параметров нечетное
      */
-    public  Response calculateWithParams(Object... keyValuePairs) {
+    public static Response calculateWithParams(Object... keyValuePairs) {
         if (keyValuePairs.length % 2 != 0) {
             throw new IllegalArgumentException(
                     "Количество параметров должно быть четным (пары ключ-значение). Получено: " + keyValuePairs.length
@@ -95,7 +69,7 @@ public class CreditCalculatorClient {
                 .when()
                 .get("/calculator/short-result")
                 .then()
-                .log().ifStatusCodeMatches(Matchers.not(Matchers.equalTo(200)))
+                .log().ifStatusCodeMatches(Matchers.not(Matchers.equalTo(HTTP_OK)))
                 .extract().response();
     }
 }
